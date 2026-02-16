@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Statement Processing Lambda Function
+
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 512
+    Runtime: python3.12
+    Architectures:
+      - x86_64
+
+Parameters:
+  Environment:
+    Type: String
+    Default: dev
+    AllowedValues:
+      - dev
+      - staging
+      - prod
+    Description: Environment name
+
+Resources:
+  StatementProcessingFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: !Sub statement-processing-${Environment}
+      CodeUri: Lambda/
+      Handler: handler.lambda_handler
+      Description: Lambda function to process statements
+      Environment:
+        Variables:
+          ENVIRONMENT: !Ref Environment
+      Events:
+        HealthCheck:
+          Type: Api
+          Properties:
+            Path: /health
+            Method: GET
+        ProcessStatement:
+          Type: Api
+          Properties:
+            Path: /process
+            Method: POST
+      Tags:
+        Environment: !Ref Environment
+        Application: statement-processing
+
+  StatementProcessingFunctionLogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub /aws/lambda/statement-processing-${Environment}
+      RetentionInDays: 7
+
+Outputs:
+  StatementProcessingApi:
+    Description: "API Gateway endpoint URL"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/"
+  
+  StatementProcessingFunction:
+    Description: "Statement Processing Lambda Function ARN"
+    Value: !GetAtt StatementProcessingFunction.Arn
+  
+  StatementProcessingFunctionIamRole:
+    Description: "Implicit IAM Role created for Statement Processing function"
+    Value: !GetAtt StatementProcessingFunctionRole.Arn

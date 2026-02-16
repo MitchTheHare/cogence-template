@@ -1,0 +1,7 @@
+# AWS Lambda Python dependencies
+# Add any additional packages your Lambda function needs here
+
+# Example dependencies:
+# boto3==1.34.34
+# requests==2.31.0
+# psycopg2-binary==2.9.9
